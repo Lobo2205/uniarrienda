@@ -23,7 +23,9 @@ class PasarelaStripe(PasarelaPagos):
                 "price_data": {
                     "currency": moneda,
                     "product_data": {"name": descripcion},
-                    "unit_amount": monto,  # COP usa unidad mínima = 1 peso (sin decimales)
+                    # Stripe trata el COP como moneda de dos decimales: el monto va en centavos
+                    # (850.000 pesos -> 85.000.000). Ver https://docs.stripe.com/currencies
+                    "unit_amount": monto * 100,
                 },
                 "quantity": 1,
             }],

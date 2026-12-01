@@ -69,3 +69,18 @@ def test_pago_de_sesion_anterior_se_aprueba():
     cuerpo, firma = evento_firmado("checkout.session.completed", "cs_vieja", 7)
     caso.ejecutar(cuerpo, firma)
     assert pago.estado == EstadoPago.APROBADO
+
+
+def test_crear_sesion_envia_el_monto_en_centavos(monkeypatch):
+    """Stripe trata el COP como moneda de dos decimales: 850.000 pesos = 85.000.000 centavos."""
+    from types import SimpleNamespace
+    pasarela = PasarelaStripe("sk_test_x", SECRETO, "http://x/ok", "http://x/no")
+    enviado = {}
+
+    def crear(**kwargs):
+        enviado.update(kwargs)
+        return SimpleNamespace(id="cs_test_1", url="https://checkout.stripe.com/x")
+
+    monkeypatch.setattr(pasarela._stripe.checkout.Session, "create", crear)
+    pasarela.crear_sesion(850000, "cop", "Arriendo", {"id_pago": 1})
+    assert enviado["line_items"][0]["price_data"]["unit_amount"] == 85_000_000
