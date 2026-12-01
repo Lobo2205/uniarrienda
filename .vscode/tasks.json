@@ -1,0 +1,121 @@
+{
+  // Tareas de UniArrienda. Ejecutar: Ctrl+Shift+P → "Tasks: Run Task".
+  // Ctrl+Shift+B arranca backend + web juntos.
+  "version": "2.0.0",
+  "options": {
+    // CMD en vez de PowerShell: evita el bloqueo de scripts (npm.ps1, Activate.ps1).
+    "shell": { "executable": "cmd.exe", "args": ["/d", "/c"] }
+  },
+  "tasks": [
+    {
+      "label": "Docker: arrancar todo",
+      "detail": "Base de datos + backend + web en contenedores (web en http://localhost:3000)",
+      "type": "shell",
+      "command": "docker compose up --build",
+      "options": { "cwd": "${workspaceFolder}" },
+      "isBackground": true,
+      "presentation": { "panel": "dedicated", "reveal": "always" },
+      "problemMatcher": []
+    },
+    {
+      "label": "Docker: apagar todo",
+      "detail": "Apaga los contenedores. Los datos se conservan.",
+      "type": "shell",
+      "command": "docker compose down",
+      "options": { "cwd": "${workspaceFolder}" },
+      "problemMatcher": []
+    },
+    {
+      "label": "Docker: ver estado",
+      "type": "shell",
+      "command": "docker compose ps",
+      "options": { "cwd": "${workspaceFolder}" },
+      "problemMatcher": []
+    },
+    {
+      "label": "Cargar 2000 registros de prueba",
+      "detail": "Crea ~2.000 usuarios, inmuebles, solicitudes, reservas y pagos en tu base del .env (no duplica)",
+      "type": "shell",
+      "command": ".venv\\Scripts\\python.exe -m pruebas_carga.cargar_en_mi_base",
+      "options": { "cwd": "${workspaceFolder}/backend" },
+      "presentation": { "panel": "dedicated", "reveal": "always" },
+      "problemMatcher": []
+    },
+    {
+      "label": "Backend: uvicorn",
+      "type": "shell",
+      "command": ".venv\\Scripts\\python.exe -m uvicorn app.main:app --reload --host 0.0.0.0",
+      "options": { "cwd": "${workspaceFolder}/backend" },
+      "isBackground": true,
+      "presentation": { "panel": "dedicated", "group": "servidores" },
+      "problemMatcher": {
+        "owner": "uvicorn",
+        "pattern": { "regexp": "^__nunca__$" },
+        "background": { "activesBegin": true, "beginsPattern": "Will watch for changes|Started reloader", "endsPattern": "Application startup complete" }
+      }
+    },
+    {
+      "label": "Web: vite",
+      "type": "shell",
+      "command": "npm run dev",
+      "options": { "cwd": "${workspaceFolder}/web" },
+      "isBackground": true,
+      "presentation": { "panel": "dedicated", "group": "servidores" },
+      "problemMatcher": {
+        "owner": "vite",
+        "pattern": { "regexp": "^__nunca__$" },
+        "background": { "activesBegin": true, "beginsPattern": "VITE", "endsPattern": "Local:" }
+      }
+    },
+    {
+      "label": "Arrancar backend + web",
+      "dependsOn": ["Backend: uvicorn", "Web: vite"],
+      "dependsOrder": "parallel",
+      "group": { "kind": "build", "isDefault": true },
+      "problemMatcher": []
+    },
+    {
+      "label": "Backend: semilla",
+      "type": "shell",
+      "command": ".venv\\Scripts\\python.exe -m app.infraestructura.semilla",
+      "options": { "cwd": "${workspaceFolder}/backend" },
+      "problemMatcher": []
+    },
+    {
+      "label": "Backend: pruebas",
+      "type": "shell",
+      "command": ".venv\\Scripts\\python.exe -m pytest -q",
+      "options": { "cwd": "${workspaceFolder}/backend" },
+      "group": "test",
+      "problemMatcher": []
+    },
+    {
+      "label": "Backend: instalar dependencias",
+      "type": "shell",
+      "command": ".venv\\Scripts\\python.exe -m pip install -r requirements.txt",
+      "options": { "cwd": "${workspaceFolder}/backend" },
+      "problemMatcher": []
+    },
+    {
+      "label": "Web: npm install",
+      "type": "shell",
+      "command": "npm install",
+      "options": { "cwd": "${workspaceFolder}/web" },
+      "problemMatcher": []
+    },
+    {
+      "label": "Flutter: pub get + analyze + test",
+      "type": "shell",
+      "command": "flutter pub get && flutter analyze && flutter test",
+      "options": { "cwd": "${workspaceFolder}/app_flutter" },
+      "group": "test",
+      "problemMatcher": []
+    },
+    {
+      "label": "Emulador: adb reverse 8000",
+      "type": "shell",
+      "command": "adb reverse tcp:8000 tcp:8000",
+      "problemMatcher": []
+    }
+  ]
+}

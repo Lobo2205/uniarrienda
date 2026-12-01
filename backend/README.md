@@ -17,12 +17,16 @@ app/
 │   ├── solicitudes.py     CrearSolicitud, ListarMisSolicitudes, ListarSolicitudesDelArrendador,
 │   │                      CancelarSolicitud, AprobarSolicitud, RechazarSolicitud,
 │   │                      ConsultarReserva, CancelarReserva
-│   └── pagos.py           IniciarPago, ConsultarEstadoPago, ProcesarEventoPago (webhook)
+│   ├── pagos.py           IniciarPago, ConsultarEstadoPago, ProcesarEventoPago (webhook)
+│   ├── ia.py              InterpretarBusqueda (frase → filtros), RedactarDescripcion
+│   └── captcha.py         ExigirCaptcha (login y registro)
 ├── puertos/            3. Contratos (interfaces) que el núcleo necesita
 │   ├── repositorios.py    RepositorioUsuarios, RepositorioInmuebles, RepositorioSolicitudes,
 │   │                      RepositorioReservas, RepositorioPagos
 │   ├── servicios.py       HasherContrasenas, ProveedorTokens
-│   └── pasarela.py        PasarelaPagos
+│   ├── pasarela.py        PasarelaPagos
+│   ├── asistente_ia.py    AsistenteIA (adaptadores: Gemini y reglas locales)
+│   └── captcha.py         VerificadorCaptcha (adaptadores: Turnstile y desactivado)
 ├── adaptadores/
 │   ├── entrada/        4. API REST con FastAPI (la usan Flutter y React)
 │   └── salida/         5. PostgreSQL, bcrypt, JWT y Stripe: implementan los puertos
@@ -54,7 +58,8 @@ uvicorn app.main:app --reload --host 0.0.0.0
 
 - Documentación interactiva: http://localhost:8000/docs
 - Usuarios de ejemplo (contraseña `clave1234`): `laura@uniarrienda.co` (estudiante),
-  `carlos@uniarrienda.co` y `marta@uniarrienda.co` (arrendadores).
+  `carlos@uniarrienda.co` y `marta@uniarrienda.co` (arrendadores) y `angel@uniarrienda.co` (administrador).
+- Si tu base ya tenía los datos de ejemplo, vuelve a correr la semilla: solo agrega al administrador que falte.
 
 Las tablas se crean solas al arrancar. Pruebas automáticas: `pytest -q`.
 
@@ -72,6 +77,24 @@ STRIPE_WEBHOOK_SECRET=whsec_...
 ```
 
 Para que Stripe pueda llamar al webhook en desarrollo, usa `stripe listen --forward-to localhost:8000/pagos/webhook`.
+
+## Asistente con IA (Gemini)
+
+Dos funciones, detrás del puerto `AsistenteIA`:
+
+- **A · Búsqueda en lenguaje natural** — `POST /ia/busqueda {"texto": "habitación en Chapinero con wifi por menos de 900 mil"}`
+  devuelve los filtros entendidos (`tipo`, `precio_max`, `barrio`, `wifi`...). La web y la app los aplican a `GET /inmuebles`.
+- **B · Redactar el anuncio** — `POST /ia/descripcion` (solo arrendador) devuelve título y descripción con los datos del inmueble.
+
+Con `GEMINI_API_KEY` en el `.env` responde Gemini; sin clave, o si Gemini falla (sin internet, cuota agotada),
+responde el adaptador de **reglas locales**. El campo `fuente` dice cuál respondió y `GET /ia/estado` muestra el proveedor.
+El caso de uso valida lo que devuelva la IA (tipos válidos, precios en rango) antes de usarlo.
+
+## Captcha (Cloudflare Turnstile)
+
+Login y registro exigen `captcha_token` cuando `TURNSTILE_SITE_KEY` y `TURNSTILE_SECRET_KEY` están en el `.env`.
+La web y la app preguntan `GET /captcha/config` para saber si mostrar el captcha y con qué clave pública.
+Sin claves, el captcha queda apagado (así corren las pruebas automáticas y las de carga).
 
 ## Endpoints
 
@@ -107,6 +130,28 @@ Para que Stripe pueda llamar al webhook en desarrollo, usa `stripe listen --forw
 | POST | /pagos/webhook | (interno) | Stripe |
 
 Las rutas con sesión llevan el encabezado `Authorization: Bearer <token>`.
+
+### Administrador (solo rol `administrador`)
+
+| Método | Ruta | Qué hace |
+|---|---|---|
+| GET | /admin/estadisticas | Totales: usuarios, inmuebles, solicitudes, reservas, pagos e ingresos |
+| GET | /admin/usuarios?rol=&texto= | Lista de usuarios con filtros |
+| POST | /admin/administradores | Crea otro administrador |
+| DELETE | /admin/usuarios/{id} | Elimina un usuario con sus inmuebles y solicitudes |
+| GET | /admin/inmuebles?estado=&texto= | Lista de inmuebles (publicados y suspendidos) |
+| PATCH | /admin/inmuebles/{id}/suspension | `{"suspendido": true/false}` suspende o reactiva |
+| DELETE | /admin/inmuebles/{id} | Elimina un inmueble (borrado lógico) |
+| GET | /admin/solicitudes?estado= | Todas las solicitudes |
+| GET | /admin/reservas?estado= | Todas las reservas con el estado de su pago |
+| GET | /admin/pagos?estado= | Todos los pagos |
+
+Reglas del administrador:
+
+- Nadie puede registrarse como administrador desde la app; solo otro administrador lo crea.
+- Un administrador no puede eliminarse a sí mismo.
+- No se elimina un usuario ni un inmueble que tenga una reserva **activa o confirmada** (se conserva el registro de pagos).
+- Suspender un inmueble lo saca de la búsqueda, rechaza sus solicitudes pendientes y el arrendador no puede reactivarlo.
 
 ## Reglas clave del Día 2
 

@@ -1,0 +1,300 @@
+{
+  "fecha": "2026-11-27T21:29:11",
+  "etiqueta": "antes",
+  "correctos": 14,
+  "total": 33,
+  "resultados": [
+    {
+      "categoria": "Datos inválidos",
+      "escenario": "Barrio de 300 caracteres (la columna admite 120)",
+      "esperado": "422",
+      "obtenido": 500,
+      "ok": false,
+      "detalle": "Internal Server Error"
+    },
+    {
+      "categoria": "Datos inválidos",
+      "escenario": "Dirección de 500 caracteres (la columna admite 200)",
+      "esperado": "422",
+      "obtenido": 500,
+      "ok": false,
+      "detalle": "Internal Server Error"
+    },
+    {
+      "categoria": "Datos inválidos",
+      "escenario": "URL de foto de 1000 caracteres (admite 500)",
+      "esperado": "422",
+      "obtenido": 500,
+      "ok": false,
+      "detalle": "Internal Server Error"
+    },
+    {
+      "categoria": "Datos inválidos",
+      "escenario": "Espacio de foto de 200 caracteres (admite 60)",
+      "esperado": "422",
+      "obtenido": 500,
+      "ok": false,
+      "detalle": "Internal Server Error"
+    },
+    {
+      "categoria": "Datos inválidos",
+      "escenario": "Requisito de 1000 caracteres (admite 300)",
+      "esperado": "422",
+      "obtenido": 500,
+      "ok": false,
+      "detalle": "Internal Server Error"
+    },
+    {
+      "categoria": "Datos inválidos",
+      "escenario": "Descripción de 2 MB",
+      "esperado": "422",
+      "obtenido": 201,
+      "ok": false,
+      "detalle": "{\"id_inmueble\":624,\"arrendador_id\":512,\"titulo\":\"Habitación de prueba\",\"descripcion\":\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+    },
+    {
+      "categoria": "Datos inválidos",
+      "escenario": "500 fotos en un inmueble",
+      "esperado": "422",
+      "obtenido": 201,
+      "ok": false,
+      "detalle": "{\"id_inmueble\":625,\"arrendador_id\":512,\"titulo\":\"Habitación de prueba\",\"descripcion\":\"Prueba\",\"precio\":800000,\"tipo\":\"habitacion\",\"disponibilidad\":true,\"estado\":\"publicado\",\"fecha_publicacion\":\"2026-1"
+    },
+    {
+      "categoria": "Datos inválidos",
+      "escenario": "1000 requisitos en un inmueble",
+      "esperado": "422",
+      "obtenido": 201,
+      "ok": false,
+      "detalle": "{\"id_inmueble\":626,\"arrendador_id\":512,\"titulo\":\"Habitación de prueba\",\"descripcion\":\"Prueba\",\"precio\":800000,\"tipo\":\"habitacion\",\"disponibilidad\":true,\"estado\":\"publicado\",\"fecha_publicacion\":\"2026-1"
+    },
+    {
+      "categoria": "Datos inválidos",
+      "escenario": "Latitud 200 (fuera del planeta)",
+      "esperado": "422",
+      "obtenido": 201,
+      "ok": false,
+      "detalle": "{\"id_inmueble\":627,\"arrendador_id\":512,\"titulo\":\"Habitación de prueba\",\"descripcion\":\"Prueba\",\"precio\":800000,\"tipo\":\"habitacion\",\"disponibilidad\":true,\"estado\":\"publicado\",\"fecha_publicacion\":\"2026-1"
+    },
+    {
+      "categoria": "Datos inválidos",
+      "escenario": "Precio negativo",
+      "esperado": "422",
+      "obtenido": 422,
+      "ok": true,
+      "detalle": ""
+    },
+    {
+      "categoria": "Datos inválidos",
+      "escenario": "Precio absurdo (10 billones)",
+      "esperado": "422",
+      "obtenido": 500,
+      "ok": false,
+      "detalle": "Internal Server Error"
+    },
+    {
+      "categoria": "Datos inválidos",
+      "escenario": "Tipo de inmueble inventado",
+      "esperado": "422",
+      "obtenido": 422,
+      "ok": true,
+      "detalle": ""
+    },
+    {
+      "categoria": "Datos inválidos",
+      "escenario": "Registro con universidad de 500 caracteres (admite 160)",
+      "esperado": "422",
+      "obtenido": 500,
+      "ok": false,
+      "detalle": "Internal Server Error"
+    },
+    {
+      "categoria": "Datos inválidos",
+      "escenario": "Perfil con nombre de 500 caracteres",
+      "esperado": "422",
+      "obtenido": 500,
+      "ok": false,
+      "detalle": "Internal Server Error"
+    },
+    {
+      "categoria": "Datos inválidos",
+      "escenario": "Búsqueda con texto de 10.000 caracteres",
+      "esperado": "200 o 422",
+      "obtenido": 200,
+      "ok": true,
+      "detalle": ""
+    },
+    {
+      "categoria": "Datos inválidos",
+      "escenario": "Búsqueda con comodines SQL (%_')",
+      "esperado": "200",
+      "obtenido": 200,
+      "ok": true,
+      "detalle": ""
+    },
+    {
+      "categoria": "Datos inválidos",
+      "escenario": "JSON mal formado",
+      "esperado": "422",
+      "obtenido": 422,
+      "ok": true,
+      "detalle": ""
+    },
+    {
+      "categoria": "Seguridad",
+      "escenario": "Token falso",
+      "esperado": "401",
+      "obtenido": 401,
+      "ok": true,
+      "detalle": ""
+    },
+    {
+      "categoria": "Seguridad",
+      "escenario": "Sin token en una ruta privada",
+      "esperado": "401",
+      "obtenido": 401,
+      "ok": true,
+      "detalle": ""
+    },
+    {
+      "categoria": "Seguridad",
+      "escenario": "Estudiante entrando a rutas de administrador",
+      "esperado": "403",
+      "obtenido": 403,
+      "ok": true,
+      "detalle": ""
+    },
+    {
+      "categoria": "Seguridad",
+      "escenario": "Arrendador cambiando el inmueble de otro",
+      "esperado": "403",
+      "obtenido": 403,
+      "ok": true,
+      "detalle": ""
+    },
+    {
+      "categoria": "Seguridad",
+      "escenario": "Inmueble que no existe",
+      "esperado": "404",
+      "obtenido": 404,
+      "ok": true,
+      "detalle": ""
+    },
+    {
+      "categoria": "Seguridad",
+      "escenario": "ID negativo",
+      "esperado": "404 o 422",
+      "obtenido": 404,
+      "ok": true,
+      "detalle": ""
+    },
+    {
+      "categoria": "Concurrencia",
+      "escenario": "10 registros simultáneos con el mismo correo",
+      "esperado": "1×201 y 9×409",
+      "obtenido": [
+        201,
+        500,
+        500,
+        500,
+        500,
+        500,
+        500,
+        500,
+        500,
+        500
+      ],
+      "ok": false,
+      "detalle": ""
+    },
+    {
+      "categoria": "Concurrencia",
+      "escenario": "10 solicitudes simultáneas del mismo estudiante al mismo inmueble",
+      "esperado": "1×201 y 9×409",
+      "obtenido": [
+        201,
+        201,
+        409,
+        409,
+        409,
+        409,
+        409,
+        409,
+        409,
+        409
+      ],
+      "ok": false,
+      "detalle": ""
+    },
+    {
+      "categoria": "Concurrencia",
+      "escenario": "Aprobar 5 veces a la vez la misma solicitud",
+      "esperado": "1×201 y el resto 400/409",
+      "obtenido": [
+        201,
+        500,
+        500,
+        500,
+        500
+      ],
+      "ok": false,
+      "detalle": ""
+    },
+    {
+      "categoria": "Reglas de negocio",
+      "escenario": "Aprobar una segunda solicitud del mismo inmueble (doble reserva)",
+      "esperado": "400 o 409",
+      "obtenido": 201,
+      "ok": false,
+      "detalle": "{\"id_reserva\":112,\"solicitud_id\":704,\"inmueble_id\":631,\"estudiante_id\":514,\"arrendador_id\":512,\"fecha_inicio\":\"2027-01-15T00:00:00\",\"monto\":800000,\"estado\":\"activa\",\"fecha_creacion\":\"2026-11-28T02:29:"
+    },
+    {
+      "categoria": "Reglas de negocio",
+      "escenario": "Cancelar una reserva ya pagada",
+      "esperado": "400",
+      "obtenido": 400,
+      "ok": true,
+      "detalle": ""
+    },
+    {
+      "categoria": "Reglas de negocio",
+      "escenario": "Iniciar otra vez un pago ya aprobado",
+      "esperado": "400",
+      "obtenido": 400,
+      "ok": true,
+      "detalle": ""
+    },
+    {
+      "categoria": "Reglas de negocio",
+      "escenario": "Solicitar el propio inmueble (arrendador)",
+      "esperado": "403",
+      "obtenido": 403,
+      "ok": true,
+      "detalle": ""
+    },
+    {
+      "categoria": "Volumen",
+      "escenario": "Búsqueda sin filtros devuelve una página, no toda la base",
+      "esperado": "≤ 100 filas",
+      "obtenido": 541,
+      "ok": false,
+      "detalle": "X-Total-Count=None"
+    },
+    {
+      "categoria": "Volumen",
+      "escenario": "Pedir 100.000 resultados de una vez",
+      "esperado": "422",
+      "obtenido": 200,
+      "ok": false,
+      "detalle": "[{\"id_inmueble\":631,\"arrendador_id\":512,\"titulo\":\"Habitación de prueba\",\"descripcion\":\"Prueba\",\"precio\":800000,\"tipo\":\"habitacion\",\"disponibilidad\":true,\"estado\":\"publicado\",\"fecha_publicacion\":\"2026-"
+    },
+    {
+      "categoria": "Volumen",
+      "escenario": "Página negativa",
+      "esperado": "422",
+      "obtenido": 200,
+      "ok": false,
+      "detalle": "[{\"id_inmueble\":631,\"arrendador_id\":512,\"titulo\":\"Habitación de prueba\",\"descripcion\":\"Prueba\",\"precio\":800000,\"tipo\":\"habitacion\",\"disponibilidad\":true,\"estado\":\"publicado\",\"fecha_publicacion\":\"2026-"
+    }
+  ]
+}

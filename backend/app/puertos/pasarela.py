@@ -16,6 +16,9 @@ class ResultadoWebhook:
     """Lo que el webhook de la pasarela nos informa cuando el estudiante termina."""
     referencia: str
     aprobado: bool
+    # Reserva a la que pertenece la sesión (viaja en la metadata). Sirve cuando el arrendador
+    # inició el pago varias veces y el estudiante pagó una sesión que ya no es la última.
+    id_reserva: Optional[int] = None
 
 
 class PasarelaPagos(ABC):

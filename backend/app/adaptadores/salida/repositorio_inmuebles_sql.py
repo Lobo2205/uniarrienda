@@ -1,13 +1,13 @@
 """Adaptador de salida: implementa RepositorioInmuebles con PostgreSQL."""
-from typing import List, Optional
+from typing import Dict, Iterable, List, Optional
 
-from sqlalchemy import or_, select
+from sqlalchemy import distinct, func, or_, select
 from sqlalchemy.orm import Session
 
 from app.dominio.inmueble import (
     Especificaciones, EstadoInmueble, Fotografia, Inmueble, Requisito, TipoInmueble, Ubicacion,
 )
-from app.puertos.repositorios import FiltrosInmueble, RepositorioInmuebles
+from app.puertos.repositorios import FiltrosInmueble, Pagina, RepositorioInmuebles
 
 from .modelos_orm import FotografiaORM, InmuebleORM, RequisitoORM, UbicacionORM
 
@@ -53,7 +53,14 @@ class RepositorioInmueblesSQL(RepositorioInmuebles):
         fila = self.sesion.get(InmuebleORM, id_inmueble)
         return _a_dominio(fila) if fila else None
 
-    def buscar(self, f: FiltrosInmueble) -> List[Inmueble]:
+    def buscar_varios(self, ids: Iterable[int]) -> Dict[int, Inmueble]:
+        ids = set(ids)
+        if not ids:
+            return {}
+        filas = self.sesion.scalars(select(InmuebleORM).where(InmuebleORM.id_inmueble.in_(ids))).unique().all()
+        return {f.id_inmueble: _a_dominio(f) for f in filas}
+
+    def buscar(self, f: FiltrosInmueble) -> Pagina[Inmueble]:
         q = select(InmuebleORM).join(InmuebleORM.ubicacion).where(InmuebleORM.estado == EstadoInmueble.PUBLICADO.value)
         if f.solo_disponibles:
             q = q.where(InmuebleORM.disponibilidad.is_(True))
@@ -72,11 +79,19 @@ class RepositorioInmueblesSQL(RepositorioInmuebles):
             q = q.where(InmuebleORM.wifi.is_(True))
         if f.mascotas:
             q = q.where(InmuebleORM.mascotas.is_(True))
-        q = q.order_by(InmuebleORM.fecha_publicacion.desc())
-        return [_a_dominio(x) for x in self.sesion.scalars(q).unique().all()]
+        total = self.sesion.scalar(select(func.count()).select_from(q.with_only_columns(InmuebleORM.id_inmueble).subquery()))
+        # Orden estable (fecha y luego id) para que las páginas no se mezclen
+        q = (q.order_by(InmuebleORM.fecha_publicacion.desc(), InmuebleORM.id_inmueble.desc())
+             .limit(f.limite).offset(f.desplazamiento))
+        return Pagina([_a_dominio(x) for x in self.sesion.scalars(q).unique().all()], total or 0)
 
     def listar_de_arrendador(self, arrendador_id: int) -> List[Inmueble]:
         q = (select(InmuebleORM).where(InmuebleORM.arrendador_id == arrendador_id,
                                        InmuebleORM.estado != EstadoInmueble.ELIMINADO.value)
              .order_by(InmuebleORM.fecha_publicacion.desc()))
         return [_a_dominio(x) for x in self.sesion.scalars(q).unique().all()]
+
+    def barrios(self) -> List[str]:
+        q = (select(distinct(UbicacionORM.barrio)).select_from(InmuebleORM).join(InmuebleORM.ubicacion)
+             .where(InmuebleORM.estado == EstadoInmueble.PUBLICADO.value).limit(300))
+        return [b for b in self.sesion.scalars(q).all() if b]

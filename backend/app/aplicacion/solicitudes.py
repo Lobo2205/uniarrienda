@@ -4,7 +4,7 @@ from datetime import datetime
 from typing import List, Tuple
 
 from app.dominio.errores import Conflicto, ErrorDominio, NoAutorizado, NoEncontrado
-from app.dominio.inmueble import Inmueble
+from app.dominio.inmueble import EstadoInmueble, Inmueble
 from app.dominio.solicitud import EstadoSolicitud, Pago, Reserva, Solicitud
 from app.dominio.usuario import Usuario
 from app.puertos.repositorios import (
@@ -23,9 +23,9 @@ class CrearSolicitud:
         if not estudiante.es_estudiante:
             raise NoAutorizado("Solo un estudiante puede solicitar un inmueble")
         inmueble = self.repo_inmuebles.buscar_por_id(inmueble_id)
-        if not inmueble:
+        if not inmueble or inmueble.estado == EstadoInmueble.ELIMINADO:
             raise NoEncontrado("El inmueble no existe")
-        if not inmueble.disponibilidad:
+        if inmueble.estado != EstadoInmueble.PUBLICADO or not inmueble.disponibilidad:
             raise ErrorDominio("El inmueble ya no está disponible")
         if inmueble.arrendador_id == estudiante.id_usuario:
             raise ErrorDominio("No puedes solicitar tu propio inmueble")
@@ -106,8 +106,13 @@ class AprobarSolicitud:
         solicitud, inmueble = _solicitud_e_inmueble(self.repo_s, self.repo_i, id_solicitud)
         if not inmueble.disponibilidad:
             raise ErrorDominio("El inmueble ya no está disponible")
+        # Valida dueño y estado "pendiente" (todavía sin guardar)
         solicitud.actualizar_estado(EstadoSolicitud.APROBADA, arrendador.id_usuario, inmueble.arrendador_id)
-        self.repo_s.guardar(solicitud)
+        # Regla encontrada en las pruebas de carga: un inmueble no puede tener dos reservas en curso
+        if self.repo_r.hay_reserva_vigente(inmueble.id_inmueble):
+            raise Conflicto("Este inmueble ya tiene una reserva en curso. Cancélala antes de aprobar otra solicitud.")
+        # La reserva se guarda ANTES que la solicitud: si dos aprobaciones llegan a la vez, la base de datos
+        # rechaza la segunda (índice único) y esa solicitud sigue pendiente, sin quedar a medias.
         reserva = Reserva(
             solicitud_id=solicitud.id_solicitud,
             inmueble_id=inmueble.id_inmueble,
@@ -117,6 +122,7 @@ class AprobarSolicitud:
             monto=inmueble.precio,
         )
         reserva = self.repo_r.guardar(reserva)
+        self.repo_s.guardar(solicitud)
         self.repo_p.guardar(Pago(reserva_id=reserva.id_reserva, monto=reserva.monto))
         return reserva
 

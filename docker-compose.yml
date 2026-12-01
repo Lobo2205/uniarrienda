@@ -1,0 +1,68 @@
+# UniArrienda con Docker: base de datos + backend + web con un solo comando.
+#
+#   docker compose up --build        arranca todo (la primera vez tarda unos minutos)
+#   docker compose down              lo apaga (los datos se conservan)
+#   docker compose down -v           lo apaga y BORRA los datos (base y fotos)
+#
+# Web:      http://localhost:3000  (otro puerto: set PUERTO_WEB=4000 antes de "docker compose up")
+# Backend:  http://localhost:8000/docs
+# Postgres: localhost:5433 (usuario postgres) para verlo en pgAdmin
+name: uniarrienda
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
+      POSTGRES_DB: uniarrienda
+    volumes:
+      - datos_postgres:/var/lib/postgresql/data
+    ports:
+      - "5433:5432" # 5433 afuera para no chocar con el PostgreSQL instalado en el PC (5432)
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d uniarrienda"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    restart: unless-stopped
+
+  backend:
+    build: ./backend
+    env_file:
+      - path: ./backend/.env # claves de Stripe, Gemini, Turnstile, JWT... (no se meten en la imagen)
+        required: false
+    environment:
+      # Estas reemplazan lo del .env: dentro de Docker la base se llama "db", no "localhost".
+      DATABASE_URL: postgresql+psycopg://postgres:${POSTGRES_PASSWORD:-postgres}@db:5432/uniarrienda
+      CARPETA_MEDIA: /app/media
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "8000:8000"
+    volumes:
+      - fotos:/app/media
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/captcha/config', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
+    restart: unless-stopped
+
+  web:
+    build:
+      context: ./web
+      args:
+        VITE_API_URL: http://localhost:8000 # el navegador del usuario llega al backend por aquí
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      - "${PUERTO_WEB:-3000}:80" # 8080 suele estar reservado por Windows
+    restart: unless-stopped
+
+volumes:
+  datos_postgres:
+  fotos:

@@ -9,7 +9,7 @@ from .errores import ErrorDominio
 class Rol(str, Enum):
     ESTUDIANTE = "estudiante"
     ARRENDADOR = "arrendador"
-    ADMINISTRADOR = "administrador"  # fuera del MVP
+    ADMINISTRADOR = "administrador"
 
 
 @dataclass
@@ -39,6 +39,10 @@ class Usuario:
     @property
     def es_estudiante(self) -> bool:
         return self.rol == Rol.ESTUDIANTE
+
+    @property
+    def es_administrador(self) -> bool:
+        return self.rol == Rol.ADMINISTRADOR
 
     def actualizar_perfil(self, nombre: str, telefono: str, universidad: Optional[str]) -> None:
         self.nombre = nombre.strip() or self.nombre

@@ -1,1 +1,10 @@
-   uvicorn app.main:app --reload --host 0.0.0.0
+
+.venv\Scripts\activate.bat
+
+uvicorn app.main:app --reload --host 0.0.0.0
+
+(este toca ejecutarlo desde el bat original que esta en c)
+stripe listen --forward-to localhost:8000/pagos/webhook --events checkout.session.completed,checkout.session.expired,checkout.session.async_payment_failed
+
+flutter run
+

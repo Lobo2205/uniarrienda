@@ -1,0 +1,4 @@
+# Solo para las pruebas de carga (pruebas_carga/)
+faker>=30
+locust>=2.30
+httpx==0.28.1

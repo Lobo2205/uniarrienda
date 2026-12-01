@@ -48,8 +48,10 @@ class PasarelaStripe(PasarelaPagos):
         tipo = evento.get("type")
         objeto = evento["data"]["object"]
         referencia = objeto.get("id")
+        metadata = objeto.get("metadata") or {}
+        id_reserva = int(metadata["id_reserva"]) if str(metadata.get("id_reserva", "")).isdigit() else None
         if tipo == "checkout.session.completed" and objeto.get("payment_status") == "paid":
-            return ResultadoWebhook(referencia=referencia, aprobado=True)
+            return ResultadoWebhook(referencia=referencia, aprobado=True, id_reserva=id_reserva)
         if tipo in ("checkout.session.expired", "checkout.session.async_payment_failed"):
             return ResultadoWebhook(referencia=referencia, aprobado=False)
         return None

@@ -21,6 +21,7 @@ router = APIRouter(prefix="/inmuebles", tags=["Inmuebles"])
 
 @router.get("", response_model=List[InmuebleSalida])
 def buscar(
+    respuesta: Response,
     texto: Optional[str] = None,
     tipo: Optional[TipoInmueble] = None,
     precio_min: Optional[int] = Query(None, ge=0),
@@ -28,12 +29,20 @@ def buscar(
     barrio: Optional[str] = None,
     wifi: Optional[bool] = None,
     mascotas: Optional[bool] = None,
+    limite: int = Query(50, ge=1, le=100, description="Resultados por página (máximo 100)"),
+    desplazamiento: int = Query(0, ge=0, description="Cuántos resultados saltar"),
     repo=Depends(repo_inmuebles),
 ):
-    """Búsqueda pública con filtros (pantallas E01, E02, E03)."""
-    filtros = FiltrosInmueble(texto=texto, tipo=tipo, precio_min=precio_min, precio_max=precio_max,
-                              barrio=barrio, wifi=wifi, mascotas=mascotas)
-    return [InmuebleSalida.desde(i) for i in BuscarInmuebles(repo).ejecutar(filtros)]
+    """Búsqueda pública con filtros y paginación (pantallas E01, E02, E03).
+
+    El total de resultados va en el encabezado X-Total-Count.
+    """
+    filtros = FiltrosInmueble(texto=(texto or "")[:200] or None, tipo=tipo, precio_min=precio_min,
+                              precio_max=precio_max, barrio=(barrio or "")[:120] or None, wifi=wifi,
+                              mascotas=mascotas, limite=limite, desplazamiento=desplazamiento)
+    pagina = BuscarInmuebles(repo).ejecutar(filtros)
+    respuesta.headers["X-Total-Count"] = str(pagina.total)
+    return [InmuebleSalida.desde(i) for i in pagina.elementos]
 
 
 @router.get("/mios", response_model=List[InmuebleSalida])

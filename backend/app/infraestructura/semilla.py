@@ -2,6 +2,7 @@
 from app.adaptadores.salida.repositorio_inmuebles_sql import RepositorioInmueblesSQL
 from app.adaptadores.salida.repositorio_usuarios_sql import RepositorioUsuariosSQL
 from app.adaptadores.salida.seguridad import HasherBcrypt
+from app.aplicacion.administracion import CrearAdministrador, DatosAdministrador
 from app.aplicacion.inmuebles import DatosInmueble, PublicarInmueble
 from app.aplicacion.usuarios import DatosRegistro, RegistrarUsuario
 from app.dominio.inmueble import Especificaciones, Fotografia, TipoInmueble
@@ -10,6 +11,7 @@ from app.dominio.usuario import Rol
 from .base_datos import FabricaSesiones, crear_tablas
 
 CLAVE = "clave1234"
+CORREO_ADMIN = "angel@uniarrienda.co"
 
 
 def foto(semilla: str, espacio: str) -> Fotografia:
@@ -32,6 +34,16 @@ INMUEBLES = [
 ]
 
 
+def _asegurar_admin(usuarios: RepositorioUsuariosSQL) -> None:
+    """Crea el administrador si falta. Va aparte para que también llegue a bases que ya tenían la semilla."""
+    if usuarios.buscar_por_correo(CORREO_ADMIN):
+        print("El administrador ya existía:", CORREO_ADMIN)
+        return
+    CrearAdministrador(usuarios, HasherBcrypt()).ejecutar(
+        None, DatosAdministrador("Angel", CORREO_ADMIN, CLAVE, "3000000000"))
+    print("Administrador creado:", CORREO_ADMIN, "/", CLAVE)
+
+
 def cargar() -> None:
     crear_tablas()
     sesion = FabricaSesiones()
@@ -39,6 +51,7 @@ def cargar() -> None:
         usuarios, inmuebles = RepositorioUsuariosSQL(sesion), RepositorioInmueblesSQL(sesion)
         if usuarios.buscar_por_correo("carlos@uniarrienda.co"):
             print("Los datos de ejemplo ya estaban cargados.")
+            _asegurar_admin(usuarios)
             return
         registrar = RegistrarUsuario(usuarios, HasherBcrypt())
         registrar.ejecutar(DatosRegistro("Laura Gómez", "laura@uniarrienda.co", CLAVE, "3001112233", Rol.ESTUDIANTE, "Universidad Nacional"))
@@ -54,6 +67,7 @@ def cargar() -> None:
             )
             publicar.ejecutar(carlos if n % 2 == 0 else marta, datos)
         print("Listo: 1 estudiante, 2 arrendadores y 6 inmuebles. Contraseña de todos:", CLAVE)
+        _asegurar_admin(usuarios)
     finally:
         sesion.close()
 

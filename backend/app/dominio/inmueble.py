@@ -19,6 +19,7 @@ class TipoInmueble(str, Enum):
 
 class EstadoInmueble(str, Enum):
     PUBLICADO = "publicado"
+    SUSPENDIDO = "suspendido"  # lo oculta el administrador; el arrendador no puede reactivarlo
     ELIMINADO = "eliminado"
 
 
@@ -99,6 +100,8 @@ class Inmueble:
     def actualizar_disponibilidad(self, disponible: bool) -> None:
         if self.estado == EstadoInmueble.ELIMINADO:
             raise ErrorDominio("El inmueble fue eliminado")
+        if self.estado == EstadoInmueble.SUSPENDIDO:
+            raise ErrorDominio("El inmueble está suspendido por el administrador")
         self.disponibilidad = disponible
 
     def actualizar(self, titulo: str, descripcion: str, precio: int, tipo: "TipoInmueble",
@@ -113,3 +116,17 @@ class Inmueble:
         """Borrado lógico. En el Día 2 se agrega la regla: no se elimina con solicitudes pendientes o reserva activa."""
         self.estado = EstadoInmueble.ELIMINADO
         self.disponibilidad = False
+
+    # ---- Acciones del administrador ----
+    def suspender(self) -> None:
+        """Lo saca de la búsqueda y bloquea nuevas solicitudes."""
+        if self.estado == EstadoInmueble.ELIMINADO:
+            raise ErrorDominio("El inmueble fue eliminado")
+        self.estado = EstadoInmueble.SUSPENDIDO
+        self.disponibilidad = False
+
+    def reactivar(self) -> None:
+        if self.estado != EstadoInmueble.SUSPENDIDO:
+            raise ErrorDominio("El inmueble no está suspendido")
+        self.estado = EstadoInmueble.PUBLICADO
+        self.disponibilidad = True

@@ -1,0 +1,139 @@
+{
+  "fecha": "2026-11-27T21:28:38",
+  "etiqueta": "antes",
+  "repeticiones": 15,
+  "resultados": [
+    {
+      "endpoint": "Búsqueda sin filtros (estudiante)",
+      "ruta": "/inmuebles",
+      "estado_http": 200,
+      "mediana_ms": 61.3,
+      "p95_ms": 89.9,
+      "filas": 526,
+      "total": null,
+      "kb": 410.3,
+      "consultas_sql": "5"
+    },
+    {
+      "endpoint": "Búsqueda con filtros",
+      "ruta": "/inmuebles?wifi=true&precio_max=1500000&tipo=habitacion",
+      "estado_http": 200,
+      "mediana_ms": 20.5,
+      "p95_ms": 25.2,
+      "filas": 167,
+      "total": null,
+      "kb": 131.1,
+      "consultas_sql": "3"
+    },
+    {
+      "endpoint": "Búsqueda por texto",
+      "ruta": "/inmuebles?texto=Chapinero",
+      "estado_http": 200,
+      "mediana_ms": 13.2,
+      "p95_ms": 14.8,
+      "filas": 69,
+      "total": null,
+      "kb": 54.4,
+      "consultas_sql": "3"
+    },
+    {
+      "endpoint": "Mis inmuebles (arrendador con 60)",
+      "ruta": "/inmuebles/mios",
+      "estado_http": 200,
+      "mediana_ms": 12.1,
+      "p95_ms": 14.5,
+      "filas": 68,
+      "total": null,
+      "kb": 53.5,
+      "consultas_sql": "4"
+    },
+    {
+      "endpoint": "Solicitudes recibidas (arrendador grande)",
+      "ruta": "/solicitudes/recibidas",
+      "estado_http": 200,
+      "mediana_ms": 707.1,
+      "p95_ms": 766.0,
+      "filas": 288,
+      "total": null,
+      "kb": 106.4,
+      "consultas_sql": "1442"
+    },
+    {
+      "endpoint": "Mis solicitudes (estudiante con 60)",
+      "ruta": "/solicitudes/mias",
+      "estado_http": 200,
+      "mediana_ms": 145.9,
+      "p95_ms": 162.8,
+      "filas": 58,
+      "total": null,
+      "kb": 21.4,
+      "consultas_sql": "292"
+    },
+    {
+      "endpoint": "Admin · estadísticas",
+      "ruta": "/admin/estadisticas",
+      "estado_http": 200,
+      "mediana_ms": 8.4,
+      "p95_ms": 9.6,
+      "filas": 1,
+      "total": null,
+      "kb": 0.3,
+      "consultas_sql": "14"
+    },
+    {
+      "endpoint": "Admin · usuarios",
+      "ruta": "/admin/usuarios",
+      "estado_http": 200,
+      "mediana_ms": 15.2,
+      "p95_ms": 20.1,
+      "filas": 504,
+      "total": null,
+      "kb": 102.7,
+      "consultas_sql": "2"
+    },
+    {
+      "endpoint": "Admin · inmuebles",
+      "ruta": "/admin/inmuebles",
+      "estado_http": 200,
+      "mediana_ms": 51.2,
+      "p95_ms": 57.6,
+      "filas": 606,
+      "total": null,
+      "kb": 195.3,
+      "consultas_sql": "2"
+    },
+    {
+      "endpoint": "Admin · solicitudes",
+      "ruta": "/admin/solicitudes",
+      "estado_http": 200,
+      "mediana_ms": 14.7,
+      "p95_ms": 17.6,
+      "filas": 694,
+      "total": null,
+      "kb": 182.2,
+      "consultas_sql": "2"
+    },
+    {
+      "endpoint": "Admin · reservas",
+      "ruta": "/admin/reservas",
+      "estado_http": 200,
+      "mediana_ms": 7.7,
+      "p95_ms": 8.4,
+      "filas": 100,
+      "total": null,
+      "kb": 27.1,
+      "consultas_sql": "2"
+    },
+    {
+      "endpoint": "Admin · pagos",
+      "ruta": "/admin/pagos",
+      "estado_http": 200,
+      "mediana_ms": 8.0,
+      "p95_ms": 8.8,
+      "filas": 100,
+      "total": null,
+      "kb": 27.1,
+      "consultas_sql": "2"
+    }
+  ]
+}

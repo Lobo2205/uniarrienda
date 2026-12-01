@@ -7,7 +7,7 @@ from app.dominio.inmueble import (
     Especificaciones, EstadoInmueble, Fotografia, Inmueble, Requisito, TipoInmueble, Ubicacion,
 )
 from app.dominio.usuario import Usuario
-from app.puertos.repositorios import FiltrosInmueble, RepositorioInmuebles
+from app.puertos.repositorios import FiltrosInmueble, Pagina, RepositorioInmuebles
 
 
 @dataclass
@@ -51,7 +51,7 @@ class BuscarInmuebles:
     def __init__(self, repo: RepositorioInmuebles):
         self.repo = repo
 
-    def ejecutar(self, filtros: FiltrosInmueble) -> List[Inmueble]:
+    def ejecutar(self, filtros: FiltrosInmueble) -> Pagina[Inmueble]:
         if filtros.precio_min is not None and filtros.precio_max is not None and filtros.precio_min > filtros.precio_max:
             raise ErrorDominio("El mínimo no puede ser mayor que el máximo")
         return self.repo.buscar(filtros)

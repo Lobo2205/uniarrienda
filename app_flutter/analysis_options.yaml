@@ -1,0 +1,9 @@
+include: package:flutter_lints/flutter.yaml
+
+linter:
+  rules:
+    # Los colores del tema (C.n0, C.verde700...) y los textos (tr) se leen al dibujar para soportar
+    # modo oscuro e inglés: muchos widgets ya no pueden ser const, así que estas sugerencias no aplican.
+    prefer_const_constructors: false
+    prefer_const_literals_to_create_immutables: false
+    prefer_const_constructors_in_immutables: false

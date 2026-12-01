@@ -1,0 +1,13 @@
+# Lo que NO se copia a la imagen del backend
+.env
+.env.*
+!.env.example
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+media/
+tests/
+pruebas_carga/
+*.tar.gz

@@ -1,0 +1,3 @@
+Method,Name,Error,Occurrences,First Seen,Last Seen
+GET,/solicitudes/recibidas,"ConnectionResetError(104, 'Connection reset by peer')",1,2026-11-28T02:29:54Z,2026-11-28T02:29:54Z
+GET,/admin/solicitudes,"ConnectionResetError(104, 'Connection reset by peer')",1,2026-11-28T02:29:51Z,2026-11-28T02:29:51Z

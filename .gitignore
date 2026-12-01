@@ -218,3 +218,13 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Respaldos, actualizaciones y notas locales (pueden tener datos privados)
+*.tar.gz
+conect uvicorn .txt
+
+# La plantilla de Python ignora "lib/", pero ahí está todo el código de Flutter: se incluye.
+!app_flutter/lib/
+
+# Archivos generados por TypeScript
+*.tsbuildinfo

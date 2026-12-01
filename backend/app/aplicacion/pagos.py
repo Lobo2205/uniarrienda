@@ -85,6 +85,12 @@ class ProcesarEventoPago:
         if resultado is None:
             return  # evento que no nos interesa
         pago = self.repo_p.buscar_por_referencia(resultado.referencia)
+        if not pago and resultado.aprobado and resultado.id_reserva:
+            # Se pagó una sesión anterior (el pago se inició más de una vez): el dinero llegó igual.
+            # Solo para aprobados; un vencimiento de una sesión vieja no debe tocar el intento actual.
+            pago = self.repo_p.buscar_por_reserva(resultado.id_reserva)
+            if pago and pago.estado == EstadoPago.APROBADO:
+                return
         if not pago:
             return
         if resultado.aprobado:

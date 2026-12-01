@@ -1,5 +1,5 @@
 """Adaptador de salida: implementa RepositorioUsuarios con PostgreSQL."""
-from typing import Optional
+from typing import Dict, Iterable, Optional
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -34,3 +34,10 @@ class RepositorioUsuariosSQL(RepositorioUsuarios):
     def buscar_por_id(self, id_usuario: int) -> Optional[Usuario]:
         fila = self.sesion.get(UsuarioORM, id_usuario)
         return _a_dominio(fila) if fila else None
+
+    def buscar_varios(self, ids: Iterable[int]) -> Dict[int, Usuario]:
+        ids = set(ids)
+        if not ids:
+            return {}
+        filas = self.sesion.scalars(select(UsuarioORM).where(UsuarioORM.id_usuario.in_(ids))).all()
+        return {f.id_usuario: _a_dominio(f) for f in filas}

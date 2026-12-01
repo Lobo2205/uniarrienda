@@ -1,0 +1,17 @@
+{
+  "fecha": "2026-11-28T01:24:34",
+  "url": "http://localhost:8001",
+  "registros": {
+    "usuarios": 500,
+    "inmuebles": 600,
+    "solicitudes": 704,
+    "reservas": 100,
+    "pagos": 100
+  },
+  "total_registros": 2004,
+  "segundos": 51.9,
+  "peticiones_http": 2280,
+  "pasarela_falsa": true,
+  "errores": 0,
+  "detalle_errores": []
+}

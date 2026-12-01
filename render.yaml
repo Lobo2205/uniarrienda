@@ -1,0 +1,42 @@
+# Despliegue en Render (Blueprint). Render lee este archivo y crea el backend y la web.
+# Guía paso a paso: DESPLIEGUE.md
+services:
+  # Backend FastAPI, construido con backend/Dockerfile
+  - type: web
+    name: uniarrienda-api
+    runtime: docker
+    plan: free
+    region: virginia # misma zona que el proyecto de Supabase (East US) para que la base responda rápido
+    dockerContext: ./backend
+    dockerfilePath: ./backend/Dockerfile
+    healthCheckPath: /captcha/config
+    envVars:
+      - key: DATABASE_URL # Supabase → Connect → Session pooler (postgresql+psycopg://...)
+        sync: false
+      - key: URL_PUBLICA # la URL que Render le da a este servicio, ej. https://uniarrienda-api.onrender.com
+        sync: false
+      - key: SUPABASE_URL # https://<proyecto>.supabase.co
+        sync: false
+      - key: SUPABASE_SECRET_KEY # sb_secret_...
+        sync: false
+      - key: SUPABASE_BUCKET
+        value: fotos
+      - key: JWT_SECRET
+        generateValue: true # Render inventa una clave larga y aleatoria
+      - key: WEB_CONCURRENCY
+        value: "1" # el plan gratis tiene 512 MB de memoria
+
+  # Web React, compilada y servida como sitio estático
+  - type: web
+    name: uniarrienda-web
+    runtime: static
+    rootDir: web
+    buildCommand: npm ci && npm run build
+    staticPublishPath: dist
+    routes:
+      - type: rewrite # /buscar, /admin/usuarios... los resuelve React
+        source: /*
+        destination: /index.html
+    envVars:
+      - key: VITE_API_URL # la URL del backend, ej. https://uniarrienda-api.onrender.com
+        sync: false

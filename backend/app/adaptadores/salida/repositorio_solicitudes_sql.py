@@ -1,5 +1,5 @@
 """Adaptadores de salida: solicitudes, reservas y pagos con PostgreSQL."""
-from typing import List, Optional
+from typing import Dict, Iterable, List, Optional
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -92,6 +92,18 @@ class RepositorioReservasSQL(RepositorioReservas):
     def buscar_por_solicitud(self, id_solicitud: int) -> Optional[Reserva]:
         fila = self.sesion.scalar(select(ReservaORM).where(ReservaORM.solicitud_id == id_solicitud))
         return _res_a_dominio(fila) if fila else None
+
+    def buscar_por_solicitudes(self, ids_solicitud: Iterable[int]) -> Dict[int, Reserva]:
+        ids = set(ids_solicitud)
+        if not ids:
+            return {}
+        filas = self.sesion.scalars(select(ReservaORM).where(ReservaORM.solicitud_id.in_(ids))).all()
+        return {f.solicitud_id: _res_a_dominio(f) for f in filas}
+
+    def hay_reserva_vigente(self, inmueble_id: int) -> bool:
+        vigentes = (EstadoReserva.ACTIVA.value, EstadoReserva.CONFIRMADA.value)
+        q = select(ReservaORM.id_reserva).where(ReservaORM.inmueble_id == inmueble_id, ReservaORM.estado.in_(vigentes))
+        return self.sesion.scalar(q.limit(1)) is not None
 
 
 class RepositorioPagosSQL(RepositorioPagos):

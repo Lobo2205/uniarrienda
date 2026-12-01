@@ -19,6 +19,19 @@ class Configuracion(BaseSettings):
     stripe_url_exito: str = "http://localhost:8000/pagos/exito"
     stripe_url_cancelar: str = "http://localhost:8000/pagos/cancelado"
 
+    # IA con Google Gemini (clave gratis en aistudio.google.com). Si está vacía, se usan reglas locales.
+    gemini_api_key: str = ""
+    gemini_modelo: str = "gemini-3.5-flash-lite"
+
+    # Captcha Cloudflare Turnstile (gratis en dash.cloudflare.com). Si alguna está vacía, el captcha se apaga.
+    turnstile_site_key: str = ""
+    turnstile_secret_key: str = ""
+
+    # Fotos en Supabase Storage (para la nube). Si están vacías, las fotos se guardan en carpeta_media.
+    supabase_url: str = ""
+    supabase_secret_key: str = ""
+    supabase_bucket: str = "fotos"
+
 
 @lru_cache
 def obtener_config() -> Configuracion:
